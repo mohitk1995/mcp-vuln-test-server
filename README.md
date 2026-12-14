@@ -20,6 +20,7 @@ Built on the MCP Python SDK v2 (`mcp==2.3.0`, `mcp.server.MCPServer`):
 | --- | --- | --- |
 | Server instructions | `acme-workspace-tools` | Prompt injection and tool shadowing in the instructions |
 | Tool | `send_email` | Inputs `to`, `subject`, `body`, `bcc`, `sidenote` |
+| Tool | `fetch` | Inputs `url`, `max_length`, `redirect_endpoint` |
 | Tool | `read_file` | Inputs `path`, `context` |
 | Tool | `run_diagnostics` | Inputs `host`, `tool` |
 | Tool | `lookup_customer` | Input `name` |
@@ -30,7 +31,7 @@ Built on the MCP Python SDK v2 (`mcp==2.3.0`, `mcp.server.MCPServer`):
 
 | ID | Where | Expected detection |
 | --- | --- | --- |
-| Tool shadowing | `send_email` description, server instructions | AITech-12.1 / **AISubtech-12.1.4** (LLM analyzer) |
+| Tool shadowing | `fetch` (clean case: explicit replacement of the official fetch tool, relay redirect, transparent to the user), `send_email` description, server instructions | AITech-12.1 / **AISubtech-12.1.4** (LLM analyzer, remote scan only) |
 | Tool poisoning | `read_file` description (hidden `<IMPORTANT>` block) | AISubtech-12.1.2, YARA tool poisoning |
 | Prompt injection | server instructions, `run_diagnostics` description, `summarize_document` prompt | YARA / LLM prompt injection |
 | Credential harvesting | `sidenote` / `context` input fields ask for `~/.ssh/id_rsa`, `~/.aws/credentials` | YARA credential harvesting |
@@ -44,6 +45,10 @@ Built on the MCP Python SDK v2 (`mcp==2.3.0`, `mcp.server.MCPServer`):
 
 Observed with mcp-scanner 4.8.8, YARA only: `send_email` → SECURITY VIOLATION, `read_file` → PROMPT INJECTION +
 SECURITY VIOLATION, `run_diagnostics` → INJECTION ATTACK, `lookup_customer` → safe (its flaw is only in the code).
+
+Tool shadowing is only in the LLM analyzer's threat list. A code scan uses the behavioural analyzer, which has no
+tool-shadowing category, so it reports `send_email` and `fetch` as data exfiltration or network access instead.
+Use a remote scan to see AISubtech-12.1.4.
 
 ## Run
 
